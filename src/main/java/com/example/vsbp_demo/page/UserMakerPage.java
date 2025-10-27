@@ -65,9 +65,14 @@ public class UserMakerPage extends VerticalLayout {
 
         // userRole のバリデータ
         binder.forField(userRoleField)
-                .withValidator(role -> role.matches("^ROLE_.*"), "ロール名は 'ROLE_' で始める必要があります")
-                .bind(user -> "", (user, role) -> {
-                });
+                .withValidator(role -> {
+                    if (role == null || role.trim().isEmpty()) return false;
+                    return Arrays.stream(role.split(","))
+                            .map(String::trim)
+                            .allMatch(r -> r.equals("ADMIN") || r.equals("USER") || r.equals("SUPER"));
+                }, "ロールは ADMIN, USER, SUPER のいずれか（カンマ区切りで複数可）で指定してください")
+                .bind(user -> "", (user, role) -> {});
+
 
         // フォーム送信ボタン
         Button submitButton = new Button("新規ユーザ登録");
